@@ -1,0 +1,101 @@
+<div class="article-list-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <h1 class="page-title">📝 Blog Articles</h1>
+      
+      <!-- User Actions -->
+      <div class="user-actions" *ngIf="authService.isLoggedIn(); else loginPrompt">
+        <span class="welcome-text">Bienvenue, {{ authService.user()?.name }}!</span>
+        <button routerLink="/create" class="btn btn-primary">
+          ✍️ Nouvel Article
+        </button>
+        <button (click)="logout()" class="btn btn-secondary">
+          🚪 Déconnexion
+        </button>
+      </div>
+      
+      <!-- Login Prompt -->
+      <ng-template #loginPrompt>
+        <div class="login-prompt">
+          <button routerLink="/login" class="btn btn-primary">
+            🔐 Se connecter
+          </button>
+          <button routerLink="/register" class="btn btn-outline">
+            📝 S'inscrire
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading">
+      <div class="loading-spinner"></div>
+      <p>Chargement des articles...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="alert alert-error">
+      {{ error }}
+      <button (click)="loadArticles()" class="btn btn-small">Réessayer</button>
+    </div>
+
+    <!-- Articles List -->
+    <div *ngIf="!loading && !error" class="articles-grid">
+      <!-- Empty State -->
+      <div *ngIf="articles.length === 0" class="empty-state">
+        <div class="empty-icon">📰</div>
+        <h3>Aucun article pour le moment</h3>
+        <p>Soyez le premier à publier un article !</p>
+        <button *ngIf="authService.isLoggedIn()" routerLink="/articles/create" class="btn btn-primary">
+          Créer le premier article
+        </button>
+      </div>
+
+      <!-- Articles Cards -->
+      <div *ngFor="let article of articles" class="article-card">
+        <div class="article-header">
+          <h2 class="article-title">
+            <a [routerLink]="['/articles', article.id]">{{ article.title }}</a>
+          </h2>
+          <div class="article-meta">
+            <span class="author">👤 {{ article.user?.name || 'Anonyme' }}</span>
+            <span class="date">📅 {{ article.created_at | date: 'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+
+        <div class="article-content">
+          <p class="article-excerpt">
+            {{ article.content.length > 150 ? (article.content | slice:0:150) + '...' : article.content }}
+          </p>
+        </div>
+
+        <div class="article-footer">
+          <div class="article-stats">
+            <span class="likes">❤️ {{ article.likes_count || 0 }}</span>
+            <span class="comments">💬 {{ article.comments_count || 0 }}</span>
+          </div>
+
+          <div class="article-actions">
+            <button [routerLink]="['/articles', article.id]" class="btn btn-small btn-outline">
+              👁️ Lire
+            </button>
+            
+            <!-- Actions pour l'auteur -->
+            <div *ngIf="authService.isLoggedIn() && authService.user()?.id === article.user_id" class="author-actions">
+              <button [routerLink]="['/edit', article.id]" class="btn btn-small btn-secondary">
+                ✏️ Modifier
+              </button>
+              <button (click)="deleteArticle(article.id)" class="btn btn-small btn-danger">
+                🗑️ Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

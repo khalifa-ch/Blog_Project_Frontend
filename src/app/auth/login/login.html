@@ -1,0 +1,45 @@
+<div class="login-container">
+  <div class="login-card">
+    <h2 class="login-title">Connexion à votre compte</h2>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" formControlName="email" class="form-input"
+          [class.error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" placeholder="Votre email">
+        <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="error-message">
+          <div *ngIf="loginForm.get('email')?.errors?.['required']">L'email est requis</div>
+          <div *ngIf="loginForm.get('email')?.errors?.['email']">Format d'email invalide</div>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password" class="form-label">Mot de passe</label>
+        <input type="password" id="password" formControlName="password" class="form-input"
+          [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+          placeholder="Votre mot de passe">
+        <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="error-message">
+          <div *ngIf="loginForm.get('password')?.errors?.['required']">Le mot de passe est requis</div>
+          <div *ngIf="loginForm.get('password')?.errors?.['minlength']">Minimum 6 caractères</div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="error" class="alert alert-error">
+        {{ error }}
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn btn-primary" [disabled]="loading || loginForm.invalid">
+        <span *ngIf="loading">Connexion en cours...</span>
+        <span *ngIf="!loading">Se connecter</span>
+      </button>
+
+      <div class="register-link">
+        <p>Pas encore de compte ? <a routerLink="/register">S'inscrire</a></p>
+      </div>
+    </form>
+  </div>
+</div>

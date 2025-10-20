@@ -1,0 +1,128 @@
+<div class="article-form-container">
+  <!-- Header -->
+  <div class="form-header">
+    <h1 class="page-title">
+      {{ isEditMode ? '✏️ Modifier l\'article' : '✍️ Nouvel article' }}
+    </h1>
+    <button (click)="cancel()" class="btn btn-back">
+      ← Annuler
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading && isEditMode" class="loading">
+    <div class="loading-spinner"></div>
+    <p>Chargement de l'article...</p>
+  </div>
+
+  <!-- Form -->
+  <div *ngIf="!loading || !isEditMode" class="form-content">
+    <div class="form-card">
+      <form [formGroup]="articleForm" (ngSubmit)="onSubmit()">
+        
+        <!-- Title Field -->
+        <div class="form-group">
+          <label for="title" class="form-label">
+            Titre de l'article *
+          </label>
+          <input 
+            type="text" 
+            id="title" 
+            formControlName="title"
+            class="form-input"
+            [class.error]="articleForm.get('title')?.invalid && articleForm.get('title')?.touched"
+            placeholder="Saisissez un titre accrocheur..."
+          >
+          <div *ngIf="articleForm.get('title')?.invalid && articleForm.get('title')?.touched" class="error-message">
+            <div *ngIf="articleForm.get('title')?.errors?.['required']">Le titre est requis</div>
+            <div *ngIf="articleForm.get('title')?.errors?.['minlength']">Le titre doit faire au moins 3 caractères</div>
+          </div>
+          <div class="field-hint">
+            {{ articleForm.get('title')?.value?.length || 0 }} caractères
+          </div>
+        </div>
+
+        <!-- Content Field -->
+        <div class="form-group">
+          <label for="content" class="form-label">
+            Contenu de l'article *
+          </label>
+          <textarea 
+            id="content" 
+            formControlName="content"
+            rows="12"
+            class="form-textarea"
+            [class.error]="articleForm.get('content')?.invalid && articleForm.get('content')?.touched"
+            placeholder="Rédigez votre article ici...&#10;&#10;Vous pouvez écrire plusieurs paragraphes pour développer vos idées."
+          ></textarea>
+          <div *ngIf="articleForm.get('content')?.invalid && articleForm.get('content')?.touched" class="error-message">
+            <div *ngIf="articleForm.get('content')?.errors?.['required']">Le contenu est requis</div>
+            <div *ngIf="articleForm.get('content')?.errors?.['minlength']">Le contenu doit faire au moins 10 caractères</div>
+          </div>
+          <div class="field-hint">
+            {{ articleForm.get('content')?.value?.length || 0 }} caractères (minimum 10)
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error" class="alert alert-error">
+          {{ error }}
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button 
+            type="button" 
+            (click)="cancel()" 
+            class="btn btn-secondary"
+          >
+            Annuler
+          </button>
+          
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="loading || articleForm.invalid"
+          >
+            <span *ngIf="loading">
+              {{ isEditMode ? 'Modification en cours...' : 'Publication en cours...' }}
+            </span>
+            <span *ngIf="!loading">
+              {{ isEditMode ? '💾 Sauvegarder' : '📝 Publier' }}
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tips Sidebar -->
+    <div class="tips-sidebar">
+      <div class="tips-card">
+        <h3>💡 Conseils de rédaction</h3>
+        <ul>
+          <li>📝 Choisissez un titre clair et accrocheur</li>
+          <li>📖 Structurez votre contenu avec des paragraphes</li>
+          <li>🎯 Allez à l'essentiel</li>
+          <li>✨ Relisez-vous avant de publier</li>
+        </ul>
+      </div>
+      
+      <div class="preview-card">
+        <h3>👀 Aperçu</h3>
+        <div class="preview-content">
+          <h4 class="preview-title">
+            {{ articleForm.get('title')?.value || 'Titre de votre article' }}
+          </h4>
+          <p class="preview-text">
+            {{ (articleForm.get('content')?.value || 'Votre contenu apparaîtra ici...') | slice:0:150 }}
+            <span *ngIf="articleForm.get('content')?.value?.length > 150">...</span>
+          </p>
+          <div class="preview-meta">
+            <span>👤 {{ authService.user()?.name }}</span>
+            <span>📅 Aujourd'hui</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

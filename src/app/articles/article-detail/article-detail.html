@@ -1,0 +1,140 @@
+<div class="article-detail-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <div class="loading-spinner"></div>
+    <p>Chargement de l'article...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <div class="error-card">
+      <h2>😕 Oups !</h2>
+      <p>{{ error }}</p>
+      <button routerLink="/articles" class="btn btn-primary">
+        ← Retour aux articles
+      </button>
+    </div>
+  </div>
+
+  <!-- Article Content -->
+  <div *ngIf="article && !loading && !error" class="article-content">
+    <!-- Header -->
+    <div class="article-header">
+      <button routerLink="/articles" class="btn btn-back">
+        ← Retour aux articles
+      </button>
+
+      <div class="article-actions" *ngIf="authService.isLoggedIn() && authService.user()?.id === article.user_id">
+        <button [routerLink]="['/edit', article.id]" class="btn btn-secondary">
+          ✏️ Modifier
+        </button>
+        <button (click)="deleteArticle()" class="btn btn-danger">
+          🗑️ Supprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- Article Title & Meta -->
+    <div class="article-main">
+      <h1 class="article-title">{{ article.title }}</h1>
+
+      <div class="article-meta">
+        <div class="author-info">
+          <span class="author">👤 {{ article.user?.name || 'Anonyme' }}</span>
+          <span class="date">📅 {{ article.created_at | date: 'dd/MM/yyyy à HH:mm' }}</span>
+        </div>
+
+        <div class="article-stats">
+          <span class="likes">❤️ {{ article.likes_count || 0 }} likes</span>
+          <span class="comments">💬 {{ comments.length || 0 }} commentaires</span>
+        </div>
+      </div>
+
+      <!-- Article Content -->
+      <div class="article-body">
+        <p>{{ article.content }}</p>
+      </div>
+
+      <!-- Tags (si vous en avez) -->
+      <div *ngIf="article.tags" class="article-tags">
+        <span *ngFor="let tag of article.tags" class="tag">
+          #{{ tag }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Like Button -->
+    <!-- Like Button -->
+    <div class="interaction-section">
+      <button *ngIf="authService.isLoggedIn()" (click)="toggleArticleLike()" class="btn btn-like"
+        [class.liked]="article.is_liked" [disabled]="likingArticle">
+        <span *ngIf="!likingArticle">
+          {{ article.is_liked ? '❤️' : '🤍' }} {{ article.is_liked ? 'Aimé' : 'J\'aime' }} ({{ article.likes_count || 0
+          }})
+        </span>
+        <span *ngIf="likingArticle">
+          ⏳ Chargement...
+        </span>
+      </button>
+
+      <button *ngIf="!authService.isLoggedIn()" routerLink="/login" class="btn btn-outline">
+        🔐 Connectez-vous pour liker
+      </button>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="comments-section">
+      <h3 class="comments-title">
+        💬 Commentaires ({{ comments.length || 0 }})
+      </h3>
+
+      <!-- Add Comment Form (if logged in) -->
+      <div *ngIf="authService.isLoggedIn()" class="add-comment">
+        <form [formGroup]="commentForm" (ngSubmit)="addComment()">
+          <textarea formControlName="content" placeholder="Ajouter un commentaire..." rows="3" class="comment-input"
+            [class.error]="commentForm.get('content')?.invalid && commentForm.get('content')?.touched"></textarea>
+
+          <div *ngIf="commentForm.get('content')?.invalid && commentForm.get('content')?.touched" class="error-message">
+            <div *ngIf="commentForm.get('content')?.errors?.['required']">Le commentaire est requis</div>
+            <div *ngIf="commentForm.get('content')?.errors?.['minlength']">Minimum 3 caractères</div>
+          </div>
+
+          <div class="comment-form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="commentForm.invalid || loading">
+              <span *ngIf="loading">Publication...</span>
+              <span *ngIf="!loading">📝 Publier</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Login prompt for comments -->
+      <div *ngIf="!authService.isLoggedIn()" class="login-prompt">
+        <p>
+          <a routerLink="/login">Connectez-vous</a> pour laisser un commentaire
+        </p>
+      </div>
+
+      <!-- Loading Comments -->
+      <div *ngIf="loadingComments" class="loading-comments">
+        <div class="loading-spinner"></div>
+        <p>Chargement des commentaires...</p>
+      </div>
+
+      <!-- Comments List - SYSTÈME RÉCURSIF -->
+      <div class="comments-list" *ngIf="!loadingComments">
+        <!-- Aucun commentaire -->
+        <div *ngIf="comments.length === 0" class="no-comments">
+          <p>💭 Aucun commentaire pour le moment</p>
+          <small>Soyez le premier à commenter cet article !</small>
+        </div>
+
+        <!-- Affichage récursif des commentaires -->
+        <div *ngFor="let comment of comments">
+          <app-comment-thread [comment]="comment" [articleId]="article.id" [level]="0">
+          </app-comment-thread>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

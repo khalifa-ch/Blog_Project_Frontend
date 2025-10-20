@@ -1,0 +1,110 @@
+<div class="comment-container" [ngClass]="getIndentClass()" *ngIf="comment && !comment.deleted">
+    <!-- Commentaire principal -->
+    <div class="comment-card">
+        <!-- En-tête du commentaire -->
+        <div class="comment-header">
+            <div class="comment-author">
+                <span class="author-name">👤 {{ comment.user?.name || 'Anonyme' }}</span>
+                <span class="comment-date">📅 {{ comment.created_at | date: 'dd/MM/yyyy à HH:mm' }}</span>
+                <span *ngIf="level > 0" class="reply-indicator">↳ Réponse</span>
+            </div>
+
+            <div class="comment-actions" *ngIf="canEditComment()">
+                <button (click)="toggleEditForm()" class="btn btn-sm btn-secondary" [disabled]="loading">
+                    ✏️ Modifier
+                </button>
+                <button (click)="deleteComment()" class="btn btn-sm btn-danger" [disabled]="loading">
+                    🗑️ Supprimer
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenu du commentaire -->
+        <div class="comment-content" *ngIf="!showEditForm">
+            <p>{{ comment.content }}</p>
+        </div>
+
+        <!-- Formulaire d'édition -->
+        <div class="edit-form" *ngIf="showEditForm">
+            <form [formGroup]="editForm" (ngSubmit)="editComment()">
+                <textarea formControlName="content" class="form-textarea" rows="3"
+                    placeholder="Modifier votre commentaire..."></textarea>
+
+                <div class="form-actions">
+                    <button type="button" (click)="toggleEditForm()" class="btn btn-sm btn-secondary">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn btn-sm btn-primary" [disabled]="editForm.invalid || loading">
+                        💾 Sauvegarder
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Statistiques et interactions -->
+        <div class="comment-footer">
+            <div class="comment-stats">
+                <button (click)="toggleLike()" class="btn btn-like" [class.liked]="comment.is_liked"
+                    [disabled]="!authService.isLoggedIn() || likingComment">
+                    <span *ngIf="!likingComment">
+                        {{ comment.is_liked ? '❤️' : '🤍' }} {{ comment.likes_count || 0 }}
+                    </span>
+                    <span *ngIf="likingComment">
+                        ⏳
+                    </span>
+                </button>
+
+                <span class="replies-count" *ngIf="comment.replies_count > 0">
+                    💬 {{ comment.replies_count }} réponse(s)
+                </span>
+            </div>
+
+            <div class="interaction-buttons">
+                <button *ngIf="authService.isLoggedIn() && level < 3" (click)="toggleReplyForm()"
+                    class="btn btn-sm btn-outline" [disabled]="loading">
+                    💬 Répondre
+                </button>
+
+                <button *ngIf="!authService.isLoggedIn()" class="btn btn-sm btn-outline" disabled>
+                    🔐 Connectez-vous pour répondre
+                </button>
+            </div>
+        </div>
+
+        <!-- Formulaire de réponse -->
+        <div class="reply-form" *ngIf="showReplyForm">
+            <form [formGroup]="replyForm" (ngSubmit)="addReply()">
+                <textarea formControlName="content" class="form-textarea" rows="3"
+                    placeholder="Écrivez votre réponse..."></textarea>
+
+                <div *ngIf="replyForm.get('content')?.invalid && replyForm.get('content')?.touched"
+                    class="error-message">
+                    <div *ngIf="replyForm.get('content')?.errors?.['required']">La réponse est requise</div>
+                    <div *ngIf="replyForm.get('content')?.errors?.['minlength']">Minimum 3 caractères</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" (click)="toggleReplyForm()" class="btn btn-sm btn-secondary">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn btn-sm btn-primary" [disabled]="replyForm.invalid || loading">
+                        <span *ngIf="loading">Publication...</span>
+                        <span *ngIf="!loading">📝 Publier</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Message d'erreur -->
+        <div *ngIf="error" class="alert alert-error">
+            {{ error }}
+        </div>
+    </div>
+
+    <!-- RÉCURSION : Affichage des réponses -->
+    <div class="replies-container" *ngIf="comment.replies && comment.replies.length > 0">
+        <app-comment-thread *ngFor="let reply of comment.replies" [comment]="reply" [articleId]="articleId"
+            [level]="level + 1">
+        </app-comment-thread>
+    </div>
+</div>
